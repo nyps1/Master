@@ -1,0 +1,244 @@
+/* ==========================================================================
+   Discrete Lab Design Tokens
+   Modeled after the warm paper & coral editorial precision of Algo Lab
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Surface & Paper Hierarchy */
+  --page: #f7f4ee;
+  --paper: #f7f4ee;
+  --paper-raised: #f9f7f2;
+  --stage: #f9f7f2;
+  --paper-sunk: #e9e3da;
+  --surface-card: #fcfaf6;
+
+  /* Hairlines & Grid */
+  --line: #dfdbd2;
+  --line-soft: #e7e3db;
+  --line-strong: #cfc9bf;
+  --grid-line: #d2cabd;
+
+  /* Ink Hierarchy (WCAG AA+ >= 4.5:1) */
+  --ink: #2a2b2f;
+  --ink-2: #434247;
+  --ink-3: #66635e;
+  --ink-4: #87827b;
+
+  /* Coral Accent System */
+  --coral: #e2705a;
+  --coral-deep: #c9553e;
+  --coral-300: #f3bcae;
+  --coral-200: #f7cec0;
+  --coral-100: #fae0d6;
+  --coral-50: #fcece5;
+  --coral-ink: #7c2717;
+
+  /* Secondary Semantic Accents */
+  --sage: #2e6b5e;
+  --sage-100: #e3f0ec;
+  --amber-ink: #7c4d0f;
+  --amber-100: #f9ecd2;
+
+  /* Formal Proof / Code Dark Surface */
+  --code-bg: #2d2e32;
+  --code-bg-deep: #242529;
+  --code-fg: #e9e6e0;
+  --code-muted: #98958e;
+  --code-line: #3c3e44;
+  --code-kw: #f08a6d;
+  --code-str: #e6c477;
+  --code-type: #93cfc6;
+  --code-focus-bg: rgba(226, 112, 90, 0.16);
+
+  /* Isometric 3D Block Palette */
+  --iso-top: #faf8f3;
+  --iso-left: #f2eee7;
+  --iso-right: #e6dfd3;
+  --iso-blush: #fbe2d8;
+  --iso-dark: #2d2e32;
+  --iso-dark-top: #3e4047;
+  --iso-stroke: #34353a;
+
+  /* Radii & Shadows */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --shadow-card: 0 1px 2px rgba(42, 43, 47, 0.04), 0 4px 12px rgba(42, 43, 47, 0.03);
+  --shadow-coral: 0 4px 14px rgba(226, 112, 90, 0.28);
+  --shadow-modal: 0 24px 64px rgba(26, 27, 31, 0.22);
+
+  /* Typography */
+  --font-display: 'Instrument Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Noto Sans TC', 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Noise Layer */
+  --noise-opacity: 0.45;
+  --noise-blend: multiply;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --page: #0b0c0e;
+  --paper: #141518;
+  --paper-raised: #1a1b1f;
+  --stage: #0f1012;
+  --paper-sunk: #24262b;
+  --surface-card: #17181c;
+
+  --line: #26282d;
+  --line-soft: #1f2126;
+  --line-strong: #383b42;
+  --grid-line: #23252a;
+
+  --ink: #f2f0eb;
+  --ink-2: #cfccc5;
+  --ink-3: #9b9891;
+  --ink-4: #78756e;
+
+  --coral: #e8694e;
+  --coral-deep: #f07d64;
+  --coral-300: #873a2a;
+  --coral-200: #6b2d20;
+  --coral-100: #4c2219;
+  --coral-50: #271612;
+  --coral-ink: #f6ab98;
+
+  --sage: #73c5b2;
+  --sage-100: #1b342e;
+  --amber-ink: #f0c97e;
+  --amber-100: #332713;
+
+  --code-bg: #101114;
+  --code-bg-deep: #0b0c0e;
+  --code-fg: #e9e6e0;
+  --code-muted: #84817a;
+  --code-line: #23252b;
+  --code-focus-bg: rgba(232, 105, 78, 0.19);
+
+  --iso-top: #26282e;
+  --iso-left: #1d1f24;
+  --iso-right: #15161a;
+  --iso-blush: #46231b;
+  --iso-dark: #f2f0eb;
+  --iso-dark-top: #dcd9d0;
+  --iso-stroke: #50545f;
+
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-coral: 0 4px 16px rgba(232, 105, 78, 0.25);
+  --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.65);
+
+  --noise-opacity: 0.18;
+  --noise-blend: soft-light;
+}
+
+/* Base Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--page);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Paper Grain Overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: var(--noise-opacity);
+  mix-blend-mode: var(--noise-blend);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E");
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Visible Accessibility Focus Rings */
+:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-4);
+}
+
+/* KaTeX Integration Polish */
+.katex {
+  font-size: 1.03em;
+}
+
+.katex-display {
+  margin: 0.7em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

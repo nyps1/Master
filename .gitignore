@@ -3,3 +3,13 @@ Thumbs.db
 *.tmp
 *.bak
 .vscode/
+
+# Node / Vite
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
