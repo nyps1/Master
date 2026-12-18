@@ -135,6 +135,35 @@
   --noise-blend: soft-light;
 }
 
+/* OS Lab Signature Petrol-Teal Editorial Accent */
+[data-subject='os'] {
+  --coral: #247569;
+  --coral-deep: #1b5c52;
+  --coral-300: #8ec9be;
+  --coral-200: #b8dfd7;
+  --coral-100: #d9efe9;
+  --coral-50: #ecf6f3;
+  --coral-ink: #13473f;
+  --iso-blush: #d9efe9;
+  --code-kw: #6ed2c2;
+  --code-focus-bg: rgba(36, 117, 105, 0.22);
+  --shadow-coral: 0 4px 14px rgba(36, 117, 105, 0.26);
+}
+
+[data-theme='dark'][data-subject='os'] {
+  --coral: #48b5a3;
+  --coral-deep: #5ec7b6;
+  --coral-300: #296b60;
+  --coral-200: #20524a;
+  --coral-100: #173a35;
+  --coral-50: #102421;
+  --coral-ink: #8ee0d2;
+  --iso-blush: #173a35;
+  --code-kw: #6ed2c2;
+  --code-focus-bg: rgba(72, 181, 163, 0.22);
+  --shadow-coral: 0 4px 16px rgba(72, 181, 163, 0.24);
+}
+
 /* Base Reset */
 *,
 *::before,

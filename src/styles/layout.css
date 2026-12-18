@@ -109,11 +109,44 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 6px 4px 2px;
-  border: 0;
-  border-radius: 10px;
+  padding: 4px 8px 4px 4px;
+  border: 1px solid transparent;
+  border-radius: 11px;
   background: transparent;
   text-align: left;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+
+.brand-btn--switchable:hover {
+  background: var(--paper-raised);
+  border-color: var(--line-strong);
+}
+
+.brand-btn--switchable:active {
+  transform: translateY(1px);
+}
+
+.brand-switch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--coral-200);
+  background: var(--coral-50);
+  color: var(--coral-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.brand-btn--switchable:hover .brand-switch-pill {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: #ffffff;
 }
 
 .brand-mark {
@@ -1707,3 +1740,90 @@
     max-height: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Mermaid Diagrams, Alert Callouts & OS Exam Badges
+   -------------------------------------------------------------------------- */
+.mermaid-diagram {
+  margin: 14px 0 18px;
+  padding: 16px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+  overflow-x: auto;
+  display: flex;
+  justify-content: center;
+}
+
+.mermaid-diagram svg {
+  max-width: 100%;
+  height: auto;
+  font-family: var(--font-body) !important;
+}
+
+.md-alert {
+  margin: 14px 0;
+  padding: 12px 15px;
+  border-radius: 11px;
+  border: 1px solid var(--line-strong);
+  border-left-width: 4px;
+  background: var(--paper-raised);
+}
+
+.md-alert--important {
+  background: var(--coral-50);
+  border-color: var(--coral-200);
+  border-left-color: var(--coral);
+}
+
+.md-alert--note {
+  background: var(--sage-100);
+  border-color: var(--line);
+  border-left-color: var(--sage);
+}
+
+.md-alert--warning {
+  background: var(--amber-100);
+  border-color: var(--line);
+  border-left-color: var(--amber-ink);
+}
+
+.md-alert--tip {
+  background: var(--sage-100);
+  border-color: var(--line);
+  border-left-color: var(--sage);
+}
+
+.md-alert__title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+  color: var(--coral-ink);
+}
+
+.md-alert--note .md-alert__title,
+.md-alert--tip .md-alert__title {
+  color: var(--sage);
+}
+
+.md-alert--warning .md-alert__title {
+  color: var(--amber-ink);
+}
+
+.md-alert__body > :first-child {
+  margin-top: 0;
+}
+
+.md-alert__body > :last-child {
+  margin-bottom: 0;
+}
+
+.mini-badge--star {
+  background: var(--amber-100);
+  color: var(--amber-ink);
+  border-color: transparent;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+

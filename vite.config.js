@@ -14,7 +14,9 @@ export default defineConfig({
       output: {
         manualChunks: {
           vendor: ['vue', 'katex', 'marked', 'dompurify'],
+          mermaidSlim: ['mermaid/slim', '@mermaid-js/diagram-flowchart', '@mermaid-js/diagram-state'],
           examples: ['./src/data/generated_examples.json'],
+          osSections: ['./src/data/os_generated_sections.json'],
         },
       },
     },

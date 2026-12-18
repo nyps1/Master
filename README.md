@@ -1,33 +1,32 @@
-# Discrete Lab · 離散數學互動視覺化教材
+# Discrete Lab · OS Lab｜離散數學與作業系統互動視覺化教材
 
 > **線上網站（Google Cloud Run）**：https://master.cloud.run （備用預設網址：https://discrete-lab-484217967848.us-east1.run.app）  
-> **設計參考**：本網站參考 [byte-sized-algorithms.vercel.app](https://byte-sized-algorithms.vercel.app) 之溫暖紙張美學、三欄式步進工作區與等角 3D SVG 圖解風格所製作。
+> **設計參考**：本網站係參考 [byte-sized-algorithms.vercel.app](https://byte-sized-algorithms.vercel.app) 之溫暖紙張美學、三欄式步進工作區與等角 3D SVG 圖解風格所製作。
 
-以溫暖紙張美學、三欄式步進工作區與等角 3D SVG 圖解打造的**離散數學互動教學網站**。完整收錄 15 份離散數學 Markdown 筆記（第 1–257 頁、全 13 章），將 **26 堂互動視覺化單元（60 個推導步驟）**、**276 題例題詳解**、**138 題紅字手寫勘誤**、**22 題空題與團隊補充參考解法**與 **5 份觀念附錄總表**整合為單頁式互動學習平台。
+整合**離散數學（Discrete Lab）**與**作業系統（OS Lab）**的雙科互動教學網站。點擊左上角品牌按鈕（`Discrete Lab ⇄ OS`／`OS Lab ⇄ Discrete`）即可一鍵切換科目、專屬主題色系（珊瑚紅／深青綠）與獨立學習進度：
+
+- **Discrete Lab（離散數學）**：全 13 章（`p. 1–257`）、**26 堂互動視覺化單元（60 步驟）**、**276 題例題詳解**（含 138 題紅字勘誤與 22 題補充解法）、13 張公式速查卡、5 份觀念附錄與 81 張 Mermaid 圖表。
+- **OS Lab（作業系統）**：全 10 章（wjungle 筆記 `p. 1–243`）、**20 堂互動視覺化單元**、**191 節完整核心講義**、**185 張即時渲染 Mermaid 架構／狀態圖**、10 張必考公式速查卡與 7 份章節比較總表附錄。
 
 ---
 
 ## 核心功能
 
-- **互動課程（`#/<lesson-slug>/<step>`）**
-  - **左欄章節目錄**：13 章樹狀目錄、即時章節完成數與總進度條（行動版支援抽屜收合）。
-  - **中央等角 3D SVG 舞台**：內建 8 種等角投影視覺化引擎（`tree`、`blocks`、`venn`、`mapping`、`matrix`、`graph`、`poset`、`automata`），並直接連結對應筆記例題。
-  - **底部水平步進器**：可點選任一步驟或使用鍵盤 `←` / `→` 逐步推進。
-  - **右欄三卡同步推導**：教學解說與紅字提醒卡、深色形式化推導／演算法高亮卡、即時變數狀態卡。
-- **例題題庫（`#/practice`）**
-  - 完整收錄全冊 **276 題**例題詳解，使用 `marked` + `KaTeX` + `DOMPurify` 安全渲染數學公式與表格。
-  - 支援**章節篩選**、**關鍵字／頁碼搜尋**、**僅看含紅字勘誤（138 題）**、**僅看空題與補充詳解（22 題）**。
-  - 內建**自我測驗模式**（預設遮蔽推導與答案，作答後可手動展開詳解）與**已練習標記**。
-- **公式速查（`#/cheatsheets`）**
-  - 彙整全 13 章高頻定理與計數公式卡，可直接跳轉至對應視覺化課程。
-  - 收錄原筆記 **5 份核心附錄與觀念總表**（函數觀念圖、第 12 章代數結構總表、第 13 章 Chomsky 文法階層等）。
-- **學習進度（`#/progress`）與全域搜尋（`Ctrl + K`）**
-  - 追蹤各章課程完成率與題庫練習覆蓋率，進度與**淺色紙張／深色墨水主題**自動儲存於瀏覽器 `localStorage`。
-  - 跨 26 堂互動課與 276 題例題的即時指令面板搜尋，支援鍵盤上下選擇與跳轉。
+- **左上角一鍵雙科切換（`Discrete Lab` ↔ `OS Lab`）**
+  - 離散數學採 `#/<lesson>/<step>` 路由與珊瑚紅強調色；作業系統採 `#/os/<lesson>/<step>` 路由與深青綠強調色，各科進度與最後瀏覽位置獨立持久化於 `localStorage`。
+- **互動課程（三欄式步進工作區）**
+  - **左欄章節目錄**：樹狀展開各章單元、即時完成勾選與總進度條（行動版支援抽屜收合）。
+  - **中央等角 3D SVG 舞台**：內建 8 種等角投影視覺化引擎（`tree`、`blocks`、`venn`、`mapping`、`matrix`、`graph`、`poset`、`automata`），並直接連結對應原筆記詳解。
+  - **底部水平步進器與右欄三卡同步推導**：支援鍵盤 `←` / `→` 逐步推進，同步高亮形式化演算法／定理與即時狀態追蹤。
+- **例題題庫（離散 276 題）／核心講義（OS 191 節）**
+  - 採用 `marked` + `KaTeX` + `DOMPurify` + `mermaid/slim`（靜態註冊 `flowchart` 與 `state` 外掛）即時渲染數學公式、表格、`[!IMPORTANT]` / `[!NOTE]` 重點提示框與全冊 266 張 Mermaid 向量圖表。
+  - 支援章節篩選、全文與頁碼檢索、高頻考點／勘誤／Mermaid 圖表篩選、自我測驗／回想遮蔽模式與研讀完成標記。
+- **公式速查與學習進度（`Ctrl + K` 全域搜尋）**
+  - 彙整各章必考定理公式卡與原筆記大型比較表附錄，並提供跨單元與講義的即時指令面板搜尋與淺色紙張／深色墨水雙主題切換。
 
 ---
 
-## 全冊 13 章課程與題庫總覽
+## Discrete Lab｜離散數學 13 章總覽
 
 | 章節 | 主題 | 頁碼範圍 | 例題數 | 互動視覺化單元（共 26 堂） |
 | :---: | :--- | :---: | :---: | :--- |
@@ -48,42 +47,68 @@
 
 ---
 
+## OS Lab｜作業系統 10 章總覽
+
+| 章節 | 主題 | 頁碼範圍 | 講義節數 | Mermaid 圖數 | 互動視覺化單元（共 20 堂） |
+| :---: | :--- | :---: | :---: | :---: | :--- |
+| `00` | 導論與課程架構 | p. 1–3 | 1 | 4 | OS 核心角色與全書四大管理主軸 |
+| `01` | 基本論述與系統類型 | p. 4–15 | 5 | 9 | Multiprogramming、Time-Sharing 與即時系統 ／ OS 介面、重要服務與 Spooling 運作 |
+| `02` | I/O 運作與硬體保護 | p. 16–26 | 4 | 9 | Polling、Interrupted I/O 與 DMA 演進 ／ Dual-Mode、特權指令與三大硬體保護 |
+| `03` | OS 服務、元件與架構 | p. 26–34 | 10 | 9 | System Call 參數傳遞與 Microkernel 架構 |
+| `04` | Process 與 Thread 管理 | p. 35–99 | 45 | 41 | Process STD、PCB 與 Context Switch ／ CPU 排班（FCFS/SJF/SRTF/RR） ／ 即時排班（RM/EDF）與多執行緒模型 |
+| `05` | Deadlock 與處理方式 | p. 100–119 | 14 | 19 | 死結四條件、RAG 與 Deadlock-Free 定理 ／ Banker's Algorithm 與 Safe State 推演 |
+| `06` | Process 同步與通訊 | p. 120–175 | 36 | 27 | Race Condition、CS 與 Peterson/硬體鎖 ／ Semaphore 與經典同步問題 ／ Monitor（Hoare/Mesa）與 Message Passing |
+| `07` | Memory 管理 | p. 176–197 | 21 | 21 | 位址繫結、動態載入與連續配置碎裂 ／ 分頁（Paging）、TLB 計算與多層／反轉分頁表 |
+| `08` | Virtual Memory 虛擬記憶體 | p. 198–221 | 27 | 16 | Demand Paging、Page Fault 與頁面替換 ／ Thrashing、Working Set 與 Copy-on-Write |
+| `09` | Disk 與 File 管理 | p. 222–243 | 28 | 30 | 檔案配置策略與 Unix i-node ／ 磁碟排班演算法（SSTF/SCAN/C-LOOK）與 RAID |
+| **總計** | **全 10 章** | **p. 1–243** | **191** | **185** | **20 堂互動單元 ＋ 7 份比較附錄** |
+
+---
+
 ## 技術棧與目錄結構
 
 - **前端框架與建置**：Vue 3（Composition API）、Vite 6、`@vitejs/plugin-vue`
-- **數學與筆記渲染**：KaTeX、Marked、DOMPurify（於 `src/utils/mathMarkdown.js` 先行保護 `$$...$$` 與 `$...$` 區塊，避免 Markdown 語法破壞 LaTeX 公式）
+- **數學、筆記與圖表渲染**：KaTeX、Marked、DOMPurify、`mermaid/slim`（靜態註冊 `@mermaid-js/diagram-flowchart` 與 `@mermaid-js/diagram-state`）
 - **視覺化引擎**：純函式資料驅動等角 3D SVG 繪圖原語與策略註冊表（`src/visualizers/`）
 
 ```text
 .
-├── index.html                        # 應用程式進入點與字型載入
+├── index.html                        # 應用程式進入點、SVG 圖示與字型載入
 ├── vite.config.js                    # Vite 開發伺服器與產線分塊建置設定
 ├── package.json                      # 專案指令與前端依賴宣告
 ├── server.js                         # 零依賴 Node.js 靜態伺服器入口（Cloud Run 監聽 $PORT 提供 dist/）
 ├── .gcloudignore                     # Cloud Run --no-build 上傳忽略清單
 ├── DEPENDENCIES.md                   # 完整環境與套件版本清單
-├── source_md/                        # 15 份離散數學原始 Markdown 筆記與總索引（p. 1–257）
+├── scripts/
+│   └── build_os_curriculum.py        # 將 source_md/operating_system/ 解析為 OS JSON 資料集
+├── source_md/
+│   ├── 00_index.md ~ 13_automata.md  # 15 份離散數學原始 Markdown 筆記（p. 1–257）
+│   └── operating_system/             # 10 章作業系統（wjungle）原始 Markdown 筆記（p. 1–243）
 └── src/
     ├── main.js                       # Vue 應用程式掛載點與 KaTeX／樣式匯入
-    ├── App.vue                       # 主版面殼層與分頁切換
-    ├── components/                   # TopBar、CourseSidebar、IsometricStage、LessonStepper、
-    │                                 # RightRail、PracticeView、CheatsheetsView、ProgressView、SearchModal
+    ├── App.vue                       # 主版面殼層、參考來源橫幅與雙科分頁切換
+    ├── components/                   # TopBar（含左上角雙科切換）、CourseSidebar、IsometricStage、
+    │                                 # LessonStepper、RightRail、PracticeView、CheatsheetsView、
+    │                                 # ProgressView、SearchModal
     ├── composables/
-    │   └── useCourseNavigation.js    # Hash 路由同步、快捷鍵、主題與 localStorage 進度管理
+    │   ├── useCourseNavigation.js    # 雙科 Hash 路由（#/ 與 #/os/）、快捷鍵、主題與獨立進度管理
+    │   └── useMermaidRenderer.js     # 主題感知 Mermaid SVG 渲染器（flowchart / state）
     ├── data/
-    │   ├── curriculumRepository.js   # 課程、題庫、附錄與搜尋統一資料存取層
-    │   ├── lessonsPart1.js           # 第 01–06 章互動視覺化單元資料
-    │   ├── lessonsPart2.js           # 第 07–13 章互動視覺化單元資料
-    │   ├── cheatsheets.js            # 全 13 章公式速查卡資料
-    │   └── generated_examples.json   # 預先解析完成之 276 題例題與 5 份附錄資料集
+    │   ├── curriculumRepository.js   # Discrete Lab 與 OS Lab 統一資料倉儲介面
+    │   ├── lessonsPart1.js / Part2   # 離散數學 26 堂互動單元
+    │   ├── cheatsheets.js            # 離散數學 13 章公式速查卡
+    │   ├── generated_examples.json   # 離散數學 276 題例題與 5 份附錄資料集
+    │   ├── osLessonsPart1.js / Part2 # 作業系統 20 堂互動單元
+    │   ├── osCheatsheets.js          # 作業系統 10 章公式速查卡
+    │   └── os_generated_sections.json# 作業系統 191 節講義與 7 份比較附錄資料集
     ├── visualizers/
     │   ├── isoPrimitives.js          # 30° 等角立方體、斜線網底、箭頭與標籤膠囊原語
     │   └── sceneRegistry.js          # 8 種等角視覺化場景策略註冊表
     ├── utils/
-    │   └── mathMarkdown.js           # Markdown + KaTeX 安全混合渲染管線
+    │   └── mathMarkdown.js           # Markdown + KaTeX + Alert 提示框安全渲染管線
     └── styles/
-        ├── tokens.css                # 淺色紙張／深色墨水設計權杖與無障礙焦點樣式
-        └── layout.css                # 三欄式工作區、題庫閱讀器與響應式版面樣式
+        ├── tokens.css                # 雙科（珊瑚紅／深青綠）× 雙主題（淺紙張／深墨水）設計權杖
+        └── layout.css                # 三欄式工作區、Mermaid 容器、講義閱讀器與響應式版面
 ```
 
 ---
@@ -94,8 +119,7 @@
 
 - Node.js `20+`
 - npm `10+`
-
-完整套件版本請參閱 [DEPENDENCIES.md](./DEPENDENCIES.md)。專案已內建解析完成的 `src/data/generated_examples.json`，可直接安裝依賴後啟動，無須額外前置建置步驟。
+- Python `3.10+`（僅重新解析 `source_md/operating_system/` 時需要，內建已含解析完成 JSON）
 
 ### 安裝與執行
 
@@ -109,6 +133,12 @@ npm install
 
 # 3. 啟動本機開發伺服器（預設埠號 5173）
 npm run dev
+```
+
+### 更新作業系統講義資料集（選用）
+
+```bash
+python3 scripts/build_os_curriculum.py
 ```
 
 ### 產線建置與伺服器啟動（Cloud Run）
@@ -125,5 +155,5 @@ npm start        # 啟動 server.js 監聽 $PORT（預設 8080）提供 dist/ �
 | 快捷鍵 | 功能 |
 | :--- | :--- |
 | `←` / `→` | 於互動課程頁面切換上一步／下一步 |
-| `Ctrl + K` / `⌘ + K` | 開啟或關閉全域搜尋指令面板 |
+| `Ctrl + K` / `⌘ + K` | 開啟或關閉目前科目的全域搜尋指令面板 |
 | `Esc` | 關閉搜尋視窗或行動版側邊欄 |

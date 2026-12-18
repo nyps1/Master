@@ -9,6 +9,8 @@ const props = defineProps({
   nextLesson: { type: Object, default: null },
   relatedExamplesCount: { type: Number, default: 0 },
   firstExampleId: { type: String, default: '' },
+  relatedBtnPrefix: { type: String, default: '檢視本單元對應原筆記詳解' },
+  itemUnit: { type: String, default: '題' },
 });
 
 const emit = defineEmits(['prev', 'next', 'open-related']);
@@ -32,8 +34,8 @@ const hasFocus = computed(() => focusLineSet.value.size > 0);
 
 const tagVariantClass = computed(() => {
   const t = props.step?.tag || '';
-  if (t === 'THEOREM' || t === 'PROOF') return 'tag-chip--sage';
-  if (t === 'ERRATA') return 'tag-chip--amber';
+  if (t === 'THEOREM' || t === 'PROOF' || t === 'DESIGN') return 'tag-chip--sage';
+  if (t === 'ERRATA' || t === 'TRAP') return 'tag-chip--amber';
   return '';
 });
 
@@ -145,7 +147,7 @@ const renderedNote = computed(() => {
         class="related-link-btn"
         @click="emit('open-related', firstExampleId)"
       >
-        <span>檢視本單元對應原筆記詳解（{{ relatedExamplesCount }} 題）</span>
+        <span>{{ relatedBtnPrefix }}（{{ relatedExamplesCount }} {{ itemUnit }}）</span>
         <span aria-hidden="true">→</span>
       </button>
     </section>

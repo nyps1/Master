@@ -1,12 +1,5 @@
 <script setup>
 import { computed } from 'vue';
-import {
-  ALL_LESSONS,
-  TOTAL_EXAMPLES_COUNT,
-  getChapterById,
-  getCourseTree,
-  getExamplesByChapter,
-} from './data/curriculumRepository.js';
 import { useCourseNavigation } from './composables/useCourseNavigation.js';
 import TopBar from './components/TopBar.vue';
 import CourseSidebar from './components/CourseSidebar.vue';
@@ -18,9 +11,9 @@ import CheatsheetsView from './components/CheatsheetsView.vue';
 import ProgressView from './components/ProgressView.vue';
 import SearchModal from './components/SearchModal.vue';
 
-const courseTree = getCourseTree();
-
 const {
+  activeSubject,
+  currentLab,
   activeTab,
   currentLesson,
   currentLessonOrder,
@@ -34,6 +27,7 @@ const {
   isSearchOpen,
   isSidebarDrawerOpen,
   toggleTheme,
+  toggleSubject,
   goToLesson,
   goToStep,
   goNext,
@@ -41,9 +35,11 @@ const {
   switchTab,
   togglePracticeDone,
   resetAllProgress,
-} = useCourseNavigation(ALL_LESSONS);
+} = useCourseNavigation();
 
-const currentChapter = computed(() => getChapterById(currentLesson.value.chapterId));
+const currentChapter = computed(() =>
+  currentLab.value.getChapterById(currentLesson.value.chapterId)
+);
 const firstRelatedExampleId = computed(
   () => currentLesson.value?.relatedExampleIds?.[0] || ''
 );
@@ -56,7 +52,7 @@ function openExampleInPractice(exampleId) {
 }
 
 function openChapterExamples(chapterId) {
-  const firstInChapter = getExamplesByChapter(chapterId)[0];
+  const firstInChapter = currentLab.value.getExamplesByChapter(chapterId)[0];
   switchTab('practice', firstInChapter?.id || '');
 }
 </script>
@@ -64,10 +60,11 @@ function openChapterExamples(chapterId) {
 <template>
   <div class="app-shell">
     <TopBar
+      :lab="currentLab"
       :active-tab="activeTab"
       :theme="theme"
-      :total-examples="TOTAL_EXAMPLES_COUNT"
       :is-sidebar-open="isSidebarDrawerOpen"
+      @toggle-subject="toggleSubject"
       @switch-tab="switchTab"
       @open-search="isSearchOpen = true"
       @toggle-theme="toggleTheme"
@@ -98,11 +95,14 @@ function openChapterExamples(chapterId) {
     <!-- Primary 3-Column Learn Workspace -->
     <div v-if="activeTab === 'learn'" class="workspace">
       <CourseSidebar
-        :course-tree="courseTree"
+        :lab-id="activeSubject"
+        :sidebar-title="currentLab.meta.sidebarTitle"
+        :default-expanded-chapters="currentLab.meta.defaultExpandedChapters"
+        :course-tree="currentLab.courseTree"
         :current-lesson-slug="currentLesson.slug"
         :current-chapter-id="currentLesson.chapterId"
         :completed-lessons="completedLessons"
-        :total-lessons="ALL_LESSONS.length"
+        :total-lessons="currentLab.lessons.length"
         :is-drawer-open="isSidebarDrawerOpen"
         @select-lesson="(slug) => goToLesson(slug, 1)"
         @close-drawer="isSidebarDrawerOpen = false"
@@ -114,12 +114,12 @@ function openChapterExamples(chapterId) {
 
           <div class="lesson-breadcrumb" aria-label="課程章節與進度位置">
             <span class="crumb-badge tabular">
-              {{ String(currentChapter?.num || 1).padStart(2, '0') }}
+              {{ String(currentChapter?.num ?? 0).padStart(2, '0') }}
             </span>
             <span class="crumb-text">{{ currentChapter?.title }}</span>
             <span class="crumb-sep" aria-hidden="true">/</span>
             <span class="crumb-meta tabular">
-              LESSON {{ currentLessonOrder }} OF {{ ALL_LESSONS.length }}
+              LESSON {{ currentLessonOrder }} OF {{ currentLab.lessons.length }}
             </span>
 
             <!-- Signature Mini Isometric 3-Step Staircase -->
@@ -154,6 +154,8 @@ function openChapterExamples(chapterId) {
         :next-lesson="nextLesson"
         :related-examples-count="relatedExamplesCount"
         :first-example-id="firstRelatedExampleId"
+        :related-btn-prefix="currentLab.meta.relatedBtnPrefix"
+        :item-unit="currentLab.meta.itemUnit"
         @prev="goPrev"
         @next="goNext"
         @open-related="openExampleInPractice"
@@ -163,6 +165,8 @@ function openChapterExamples(chapterId) {
     <!-- Secondary Views -->
     <PracticeView
       v-else-if="activeTab === 'practice'"
+      :lab="currentLab"
+      :theme="theme"
       :initial-example-id="selectedExampleId"
       :practiced-examples="practicedExamples"
       @toggle-practiced="togglePracticeDone"
@@ -172,12 +176,14 @@ function openChapterExamples(chapterId) {
 
     <CheatsheetsView
       v-else-if="activeTab === 'cheatsheets'"
+      :lab="currentLab"
+      :theme="theme"
       @open-lesson="(slug) => goToLesson(slug, 1)"
     />
 
     <ProgressView
       v-else-if="activeTab === 'progress'"
-      :course-tree="courseTree"
+      :lab="currentLab"
       :completed-lessons="completedLessons"
       :practiced-examples="practicedExamples"
       @open-lesson="(slug) => goToLesson(slug, 1)"
@@ -187,6 +193,7 @@ function openChapterExamples(chapterId) {
 
     <!-- Ctrl+K Global Command Palette -->
     <SearchModal
+      :lab="currentLab"
       :is-open="isSearchOpen"
       @close="isSearchOpen = false"
       @select-lesson="(slug) => goToLesson(slug, 1)"

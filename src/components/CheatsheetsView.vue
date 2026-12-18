@@ -1,22 +1,39 @@
 <script setup>
-import { ref } from 'vue';
-import {
-  ALL_APPENDICES,
-  ALL_CHEATSHEETS,
-  getPrimaryLessonForChapter,
-} from '../data/curriculumRepository.js';
+import { ref, watch, onMounted, nextTick } from 'vue';
 import { renderInlineMath, renderMarkdownWithMath } from '../utils/mathMarkdown.js';
+import { renderMermaidInContainer } from '../composables/useMermaidRenderer.js';
+
+const props = defineProps({
+  lab: { type: Object, required: true },
+  theme: { type: String, default: 'light' },
+});
 
 const emit = defineEmits(['open-lesson']);
 
-const expandedAppendixId = ref(ALL_APPENDICES[0]?.id || '');
+const expandedAppendixId = ref(props.lab.appendices[0]?.id || '');
+const appendixSectionEl = ref(null);
+
+watch(
+  () => props.lab.id,
+  () => {
+    expandedAppendixId.value = props.lab.appendices[0]?.id || '';
+  }
+);
+
+async function hydrateDiagrams() {
+  await nextTick();
+  await renderMermaidInContainer(appendixSectionEl.value, props.theme, props.lab.id);
+}
+
+onMounted(hydrateDiagrams);
+watch([expandedAppendixId, () => props.theme, () => props.lab.id], hydrateDiagrams);
 
 function renderFormula(tex) {
   return renderInlineMath(`$$${tex}$$`);
 }
 
 function openChapterLesson(chapterId) {
-  const target = getPrimaryLessonForChapter(chapterId);
+  const target = props.lab.getPrimaryLessonForChapter(chapterId);
   if (target) emit('open-lesson', target.slug);
 }
 </script>
@@ -26,13 +43,13 @@ function openChapterLesson(chapterId) {
     <div class="page-container">
       <div class="page-hero">
         <div>
-          <h1>離散數學 13 章核心公式速查表</h1>
-          <p>集中整理各章高頻定理、計數閉合式、紅字陷阱與原筆記附錄之完整代數／自動機結構表。</p>
+          <h1>{{ lab.meta.cheatsheetHeroTitle }}</h1>
+          <p>{{ lab.meta.cheatsheetHeroDesc }}</p>
         </div>
       </div>
 
-      <section class="cheatsheet-grid" aria-label="十三章公式速查卡片">
-        <article v-for="sheet in ALL_CHEATSHEETS" :key="sheet.chapterId" class="card cheat-card">
+      <section class="cheatsheet-grid" aria-label="章節公式速查卡片">
+        <article v-for="sheet in lab.cheatsheets" :key="sheet.chapterId" class="card cheat-card">
           <div class="cheat-card__head">
             <h2 class="cheat-card__title">{{ sheet.title }}</h2>
             <button
@@ -54,18 +71,18 @@ function openChapterLesson(chapterId) {
         </article>
       </section>
 
-      <section style="margin-top: 28px;" aria-label="原筆記附錄與觀念總表">
+      <section ref="appendixSectionEl" style="margin-top: 28px;" aria-label="原筆記附錄與觀念總表">
         <div class="page-hero" style="margin-bottom: 14px;">
           <div>
             <h2 style="margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 800;">
-              原筆記核心附錄與結構總表（共 {{ ALL_APPENDICES.length }} 份）
+              原筆記核心附錄與結構總表（共 {{ lab.appendices.length }} 份）
             </h2>
-            <p>直接萃取自第 03 章函數圖表、第 12 章代數系統總表與第 13 章 Chomsky 文法階層。</p>
+            <p>{{ lab.meta.appendixHeadingDesc }}</p>
           </div>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 12px;">
-          <article v-for="app in ALL_APPENDICES" :key="app.id" class="card" style="overflow: hidden;">
+          <article v-for="app in lab.appendices" :key="app.id" class="card" style="overflow: hidden;">
             <button
               type="button"
               class="chapter-toggle"

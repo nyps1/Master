@@ -2,6 +2,9 @@
 import { ref, watch, computed } from 'vue';
 
 const props = defineProps({
+  labId: { type: String, required: true },
+  sidebarTitle: { type: String, required: true },
+  defaultExpandedChapters: { type: Array, default: () => [] },
   courseTree: { type: Array, required: true },
   currentLessonSlug: { type: String, required: true },
   currentChapterId: { type: String, required: true },
@@ -12,8 +15,19 @@ const props = defineProps({
 
 const emit = defineEmits(['select-lesson', 'close-drawer']);
 
-// Expand first 3 chapters + active chapter by default for crisp visual hierarchy
-const expandedChapters = ref(new Set(['ch01', 'ch02', 'ch03', props.currentChapterId]));
+const expandedChapters = ref(
+  new Set([...props.defaultExpandedChapters, props.currentChapterId])
+);
+
+watch(
+  () => props.labId,
+  () => {
+    expandedChapters.value = new Set([
+      ...props.defaultExpandedChapters,
+      props.currentChapterId,
+    ]);
+  }
+);
 
 watch(
   () => props.currentChapterId,
@@ -53,10 +67,10 @@ const progressPct = computed(() => {
   <aside
     class="sidebar"
     :class="{ 'is-drawer-open': isDrawerOpen }"
-    aria-label="離散數學課程目錄"
+    aria-label="課程目錄"
   >
     <div class="sidebar__head">
-      <span class="sidebar__title">Course · 全 13 章</span>
+      <span class="sidebar__title">{{ sidebarTitle }}</span>
       <span class="sidebar__count tabular">{{ totalLessons }} 單元</span>
     </div>
 

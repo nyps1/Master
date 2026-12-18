@@ -1,31 +1,73 @@
 /**
- * Centralized Navigation, Hash Synchronization, Theme & Progress Composable.
- * Strictly registers window listeners onMounted and cleans them up onUnmounted.
+ * Centralized Dual-Lab Navigation, Hash Synchronization, Theme & Progress Composable.
+ * Supports switching seamlessly between Discrete Lab (#/...) and OS Lab (#/os/...),
+ * maintaining independent progress and last-visited lesson state per subject.
  */
 
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { LABS, getLab } from '../data/curriculumRepository.js';
 
 const STORAGE_THEME_KEY = 'discrete-lab-theme';
-const STORAGE_COMPLETED_KEY = 'discrete-lab-completed-lessons';
-const STORAGE_PRACTICE_DONE_KEY = 'discrete-lab-practice-done';
+const STORAGE_SUBJECT_KEY = 'discrete-lab-active-subject';
 
-export function useCourseNavigation(lessons) {
+const PROGRESS_KEYS = {
+  discrete: {
+    completed: 'discrete-lab-completed-lessons',
+    practiced: 'discrete-lab-practice-done',
+  },
+  os: {
+    completed: 'os-lab-completed-lessons',
+    practiced: 'os-lab-practice-done',
+  },
+};
+
+export function useCourseNavigation() {
+  const activeSubject = ref('discrete'); // 'discrete' | 'os'
   const activeTab = ref('learn'); // 'learn' | 'practice' | 'cheatsheets' | 'progress'
-  const currentLessonSlug = ref(lessons[0]?.slug ?? 'truth-reverse');
-  const currentStepIndex = ref(0);
-  const selectedExampleId = ref('');
   const theme = ref('light');
-  const completedLessons = ref(new Set());
-  const practicedExamples = ref(new Set());
   const isSearchOpen = ref(false);
   const isSidebarDrawerOpen = ref(false);
 
+  const cursorBySubject = ref({
+    discrete: {
+      slug: LABS.discrete.lessons[0]?.slug ?? 'truth-reverse',
+      stepIndex: 0,
+      exampleId: LABS.discrete.examples[0]?.id ?? '',
+    },
+    os: {
+      slug: LABS.os.lessons[0]?.slug ?? 'os-roadmap-architecture',
+      stepIndex: 0,
+      exampleId: LABS.os.examples[0]?.id ?? '',
+    },
+  });
+
+  const completedBySubject = ref({
+    discrete: new Set(),
+    os: new Set(),
+  });
+
+  const practicedBySubject = ref({
+    discrete: new Set(),
+    os: new Set(),
+  });
+
+  const currentLab = computed(() => getLab(activeSubject.value));
+  const lessons = computed(() => currentLab.value.lessons);
+
+  const currentCursor = computed(() => cursorBySubject.value[activeSubject.value]);
+  const completedLessons = computed(() => completedBySubject.value[activeSubject.value]);
+  const practicedExamples = computed(() => practicedBySubject.value[activeSubject.value]);
+
+  const selectedExampleId = computed(() => currentCursor.value.exampleId);
+  const currentStepIndex = computed(() => currentCursor.value.stepIndex);
+
   const currentLesson = computed(() => {
-    return lessons.find((item) => item.slug === currentLessonSlug.value) ?? lessons[0];
+    const list = lessons.value;
+    return list.find((item) => item.slug === currentCursor.value.slug) ?? list[0];
   });
 
   const currentLessonOrder = computed(() => {
-    const idx = lessons.findIndex((item) => item.slug === currentLesson.value.slug);
+    const idx = lessons.value.findIndex((item) => item.slug === currentLesson.value.slug);
     return idx >= 0 ? idx + 1 : 1;
   });
 
@@ -36,14 +78,37 @@ export function useCourseNavigation(lessons) {
   });
 
   const nextLesson = computed(() => {
-    const idx = lessons.findIndex((item) => item.slug === currentLesson.value.slug);
-    return idx >= 0 && idx < lessons.length - 1 ? lessons[idx + 1] : null;
+    const list = lessons.value;
+    const idx = list.findIndex((item) => item.slug === currentLesson.value.slug);
+    return idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
   });
 
   const prevLesson = computed(() => {
-    const idx = lessons.findIndex((item) => item.slug === currentLesson.value.slug);
-    return idx > 0 ? lessons[idx - 1] : null;
+    const list = lessons.value;
+    const idx = list.findIndex((item) => item.slug === currentLesson.value.slug);
+    return idx > 0 ? list[idx - 1] : null;
   });
+
+  function updateCursor(subjectId, patch) {
+    cursorBySubject.value = {
+      ...cursorBySubject.value,
+      [subjectId]: {
+        ...cursorBySubject.value[subjectId],
+        ...patch,
+      },
+    };
+  }
+
+  function applySubjectAppearance(subjectId) {
+    const lab = getLab(subjectId);
+    document.documentElement.setAttribute('data-subject', lab.id);
+    document.title = lab.meta.pageTitle;
+    try {
+      window.localStorage.setItem(STORAGE_SUBJECT_KEY, lab.id);
+    } catch {
+      // Ignore storage restrictions
+    }
+  }
 
   function applyTheme(nextTheme) {
     theme.value = nextTheme === 'dark' ? 'dark' : 'light';
@@ -63,43 +128,63 @@ export function useCourseNavigation(lessons) {
     applyTheme(theme.value === 'dark' ? 'light' : 'dark');
   }
 
-  function persistProgress() {
+  function persistProgress(subjectId = activeSubject.value) {
+    const keys = PROGRESS_KEYS[subjectId];
+    if (!keys) return;
     try {
       window.localStorage.setItem(
-        STORAGE_COMPLETED_KEY,
-        JSON.stringify(Array.from(completedLessons.value))
+        keys.completed,
+        JSON.stringify(Array.from(completedBySubject.value[subjectId]))
       );
       window.localStorage.setItem(
-        STORAGE_PRACTICE_DONE_KEY,
-        JSON.stringify(Array.from(practicedExamples.value))
+        keys.practiced,
+        JSON.stringify(Array.from(practicedBySubject.value[subjectId]))
       );
     } catch {
       // Ignore private browsing storage error
     }
   }
 
-  function markLessonComplete(slug) {
-    const next = new Set(completedLessons.value);
+  function markLessonComplete(slug, subjectId = activeSubject.value) {
+    const next = new Set(completedBySubject.value[subjectId]);
     next.add(slug);
-    completedLessons.value = next;
-    persistProgress();
+    completedBySubject.value = {
+      ...completedBySubject.value,
+      [subjectId]: next,
+    };
+    persistProgress(subjectId);
   }
 
   function togglePracticeDone(exampleId) {
-    const next = new Set(practicedExamples.value);
+    const subjectId = activeSubject.value;
+    const next = new Set(practicedBySubject.value[subjectId]);
     if (next.has(exampleId)) {
       next.delete(exampleId);
     } else {
       next.add(exampleId);
     }
-    practicedExamples.value = next;
-    persistProgress();
+    practicedBySubject.value = {
+      ...practicedBySubject.value,
+      [subjectId]: next,
+    };
+    persistProgress(subjectId);
   }
 
   function resetAllProgress() {
-    completedLessons.value = new Set();
-    practicedExamples.value = new Set();
-    persistProgress();
+    const subjectId = activeSubject.value;
+    completedBySubject.value = {
+      ...completedBySubject.value,
+      [subjectId]: new Set(),
+    };
+    practicedBySubject.value = {
+      ...practicedBySubject.value,
+      [subjectId]: new Set(),
+    };
+    persistProgress(subjectId);
+  }
+
+  function hashPrefix(subjectId = activeSubject.value) {
+    return subjectId === 'os' ? '#/os/' : '#/';
   }
 
   function writeHash(hashValue) {
@@ -108,26 +193,58 @@ export function useCourseNavigation(lessons) {
     }
   }
 
+  function writeCurrentHash() {
+    const prefix = hashPrefix(activeSubject.value);
+    if (activeTab.value === 'learn') {
+      writeHash(`${prefix}${currentLesson.value.slug}/${currentStepIndex.value + 1}`);
+      return;
+    }
+    if (activeTab.value === 'practice') {
+      if (selectedExampleId.value) {
+        writeHash(`${prefix}practice/${selectedExampleId.value}`);
+      } else {
+        writeHash(`${prefix}practice`);
+      }
+      return;
+    }
+    writeHash(`${prefix}${activeTab.value}`);
+  }
+
+  function switchSubject(nextSubject) {
+    const normalized = nextSubject === 'os' ? 'os' : 'discrete';
+    if (activeSubject.value === normalized) return;
+    activeSubject.value = normalized;
+    isSidebarDrawerOpen.value = false;
+    isSearchOpen.value = false;
+    applySubjectAppearance(normalized);
+    writeCurrentHash();
+  }
+
+  function toggleSubject() {
+    switchSubject(activeSubject.value === 'discrete' ? 'os' : 'discrete');
+  }
+
   function goToLesson(slug, stepOneBased = 1) {
-    const target = lessons.find((item) => item.slug === slug);
+    const subjectId = activeSubject.value;
+    const target = lessons.value.find((item) => item.slug === slug);
     if (!target) return;
     activeTab.value = 'learn';
-    currentLessonSlug.value = target.slug;
     const bounded = Math.max(1, Math.min(stepOneBased, target.steps.length));
-    currentStepIndex.value = bounded - 1;
+    updateCursor(subjectId, { slug: target.slug, stepIndex: bounded - 1 });
     isSidebarDrawerOpen.value = false;
-    writeHash(`#/${target.slug}/${bounded}`);
+    writeHash(`${hashPrefix(subjectId)}${target.slug}/${bounded}`);
   }
 
   function goToStep(stepZeroBased) {
+    const subjectId = activeSubject.value;
     const lesson = currentLesson.value;
     if (!lesson) return;
     const bounded = Math.max(0, Math.min(stepZeroBased, lesson.steps.length - 1));
-    currentStepIndex.value = bounded;
+    updateCursor(subjectId, { stepIndex: bounded });
     if (bounded === lesson.steps.length - 1) {
-      markLessonComplete(lesson.slug);
+      markLessonComplete(lesson.slug, subjectId);
     }
-    writeHash(`#/${lesson.slug}/${bounded + 1}`);
+    writeHash(`${hashPrefix(subjectId)}${lesson.slug}/${bounded + 1}`);
   }
 
   function goNext() {
@@ -152,37 +269,61 @@ export function useCourseNavigation(lessons) {
   }
 
   function switchTab(tabName, exampleId = '') {
+    const subjectId = activeSubject.value;
+    const prefix = hashPrefix(subjectId);
     activeTab.value = tabName;
     isSidebarDrawerOpen.value = false;
     if (tabName === 'learn') {
-      writeHash(`#/${currentLesson.value.slug}/${currentStepIndex.value + 1}`);
+      writeHash(`${prefix}${currentLesson.value.slug}/${currentStepIndex.value + 1}`);
       return;
     }
     if (tabName === 'practice') {
       if (exampleId) {
-        selectedExampleId.value = exampleId;
-        writeHash(`#/practice/${exampleId}`);
+        updateCursor(subjectId, { exampleId });
+        writeHash(`${prefix}practice/${exampleId}`);
       } else {
-        writeHash('#/practice');
+        writeHash(`${prefix}practice`);
       }
       return;
     }
-    writeHash(`#/${tabName}`);
+    writeHash(`${prefix}${tabName}`);
   }
 
   function parseHashLocation() {
     const raw = window.location.hash.replace(/^#\/?/, '').trim();
     if (!raw) {
-      writeHash(`#/${lessons[0].slug}/1`);
+      applySubjectAppearance(activeSubject.value);
+      writeCurrentHash();
       return;
     }
-    const parts = raw.split('/').filter(Boolean);
+
+    let parts = raw.split('/').filter(Boolean);
+    let subjectId = 'discrete';
+    if (parts[0] === 'os') {
+      subjectId = 'os';
+      parts = parts.slice(1);
+    } else if (parts[0] === 'discrete') {
+      subjectId = 'discrete';
+      parts = parts.slice(1);
+    }
+
+    activeSubject.value = subjectId;
+    applySubjectAppearance(subjectId);
+    const lab = getLab(subjectId);
+
     const head = parts[0];
+    if (!head) {
+      activeTab.value = 'learn';
+      const firstLesson = lab.lessons[0];
+      updateCursor(subjectId, { slug: firstLesson.slug, stepIndex: 0 });
+      writeHash(`${hashPrefix(subjectId)}${firstLesson.slug}/1`);
+      return;
+    }
 
     if (head === 'practice') {
       activeTab.value = 'practice';
       if (parts[1]) {
-        selectedExampleId.value = parts[1];
+        updateCursor(subjectId, { exampleId: parts[1] });
       }
       return;
     }
@@ -191,15 +332,14 @@ export function useCourseNavigation(lessons) {
       return;
     }
 
-    const matchedLesson = lessons.find((item) => item.slug === head);
+    const matchedLesson = lab.lessons.find((item) => item.slug === head);
     if (matchedLesson) {
       activeTab.value = 'learn';
-      currentLessonSlug.value = matchedLesson.slug;
       const stepNum = Number.parseInt(parts[1] ?? '1', 10);
       const safeIdx = Number.isNaN(stepNum)
         ? 0
         : Math.max(0, Math.min(stepNum - 1, matchedLesson.steps.length - 1));
-      currentStepIndex.value = safeIdx;
+      updateCursor(subjectId, { slug: matchedLesson.slug, stepIndex: safeIdx });
     }
   }
 
@@ -239,22 +379,23 @@ export function useCourseNavigation(lessons) {
   onMounted(() => {
     try {
       const savedTheme = window.localStorage.getItem(STORAGE_THEME_KEY);
-      if (savedTheme === 'dark' || savedTheme === 'light') {
-        applyTheme(savedTheme);
-      } else {
-        applyTheme('light');
+      applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+
+      const savedSubject = window.localStorage.getItem(STORAGE_SUBJECT_KEY);
+      if (!window.location.hash && (savedSubject === 'os' || savedSubject === 'discrete')) {
+        activeSubject.value = savedSubject;
       }
 
-      const savedDone = JSON.parse(window.localStorage.getItem(STORAGE_COMPLETED_KEY) || '[]');
-      if (Array.isArray(savedDone)) {
-        completedLessons.value = new Set(savedDone);
-      }
-
-      const savedPractice = JSON.parse(
-        window.localStorage.getItem(STORAGE_PRACTICE_DONE_KEY) || '[]'
-      );
-      if (Array.isArray(savedPractice)) {
-        practicedExamples.value = new Set(savedPractice);
+      for (const subjectId of ['discrete', 'os']) {
+        const keys = PROGRESS_KEYS[subjectId];
+        const savedDone = JSON.parse(window.localStorage.getItem(keys.completed) || '[]');
+        if (Array.isArray(savedDone)) {
+          completedBySubject.value[subjectId] = new Set(savedDone);
+        }
+        const savedPractice = JSON.parse(window.localStorage.getItem(keys.practiced) || '[]');
+        if (Array.isArray(savedPractice)) {
+          practicedBySubject.value[subjectId] = new Set(savedPractice);
+        }
       }
     } catch {
       applyTheme('light');
@@ -271,6 +412,8 @@ export function useCourseNavigation(lessons) {
   });
 
   return {
+    activeSubject,
+    currentLab,
     activeTab,
     currentLesson,
     currentLessonOrder,
@@ -285,6 +428,8 @@ export function useCourseNavigation(lessons) {
     isSearchOpen,
     isSidebarDrawerOpen,
     toggleTheme,
+    switchSubject,
+    toggleSubject,
     goToLesson,
     goToStep,
     goNext,

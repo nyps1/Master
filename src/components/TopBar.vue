@@ -1,12 +1,18 @@
 <script setup>
 defineProps({
+  lab: { type: Object, required: true },
   activeTab: { type: String, required: true },
   theme: { type: String, required: true },
-  totalExamples: { type: Number, required: true },
   isSidebarOpen: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['switch-tab', 'open-search', 'toggle-theme', 'toggle-sidebar']);
+const emit = defineEmits([
+  'toggle-subject',
+  'switch-tab',
+  'open-search',
+  'toggle-theme',
+  'toggle-sidebar',
+]);
 </script>
 
 <template>
@@ -26,15 +32,41 @@ const emit = defineEmits(['switch-tab', 'open-search', 'toggle-theme', 'toggle-s
         </svg>
       </button>
 
-      <button type="button" class="brand-btn" @click="emit('switch-tab', 'learn')">
+      <button
+        type="button"
+        class="brand-btn brand-btn--switchable"
+        :title="lab.meta.switchHint"
+        :aria-label="lab.meta.switchHint"
+        @click="emit('toggle-subject')"
+      >
         <span class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <!-- OS Lab Layered Kernel Isometric Icon -->
+          <svg v-if="lab.id === 'os'" width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <polygon points="12,3 21,7.5 12,12 3,7.5" fill="#faf8f3" />
+            <polygon points="3,11.5 12,16 21,11.5 21,14 12,18.5 3,14" fill="#48b5a3" />
+            <polygon points="3,16 12,20.5 21,16 21,18.2 12,22.5 3,18.2" fill="#247569" />
+          </svg>
+          <!-- Discrete Lab Isometric Cube Icon -->
+          <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="none">
             <polygon points="12,3 20,7.5 12,12 4,7.5" fill="#faf8f3" />
             <polygon points="4,7.5 12,12 12,21 4,16.5" fill="#e2705a" />
             <polygon points="20,7.5 12,12 12,21 20,16.5" fill="#c9553e" />
           </svg>
         </span>
-        <span class="brand-title">Discrete<mark>Lab</mark></span>
+
+        <span class="brand-title">
+          {{ lab.meta.brandMain }}<mark>{{ lab.meta.brandBadge }}</mark>
+        </span>
+
+        <span class="brand-switch-pill" aria-hidden="true">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 2 21 6 17 10" />
+            <path d="M3 6h18" />
+            <polyline points="7 22 3 18 7 14" />
+            <path d="M21 18H3" />
+          </svg>
+          <span>{{ lab.id === 'os' ? 'Discrete' : 'OS' }}</span>
+        </span>
       </button>
     </div>
 
@@ -55,8 +87,8 @@ const emit = defineEmits(['switch-tab', 'open-search', 'toggle-theme', 'toggle-s
         :aria-current="activeTab === 'practice' ? 'page' : undefined"
         @click="emit('switch-tab', 'practice')"
       >
-        <span>例題題庫</span>
-        <span class="nav-pill__badge tabular">{{ totalExamples }}</span>
+        <span>{{ lab.meta.practiceTabLabel }}</span>
+        <span class="nav-pill__badge tabular">{{ lab.totalExamples }}</span>
       </button>
       <button
         type="button"
@@ -90,7 +122,7 @@ const emit = defineEmits(['switch-tab', 'open-search', 'toggle-theme', 'toggle-s
             <circle cx="11" cy="11" r="7" />
             <line x1="20" y1="20" x2="16.2" y2="16.2" />
           </svg>
-          <span>搜尋課程或 276 題例題...</span>
+          <span>{{ lab.meta.searchTriggerText }}</span>
         </span>
         <span class="kbd-chip">Ctrl K</span>
       </button>

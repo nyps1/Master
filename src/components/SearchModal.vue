@@ -1,9 +1,9 @@
 <script setup>
 import { ref, computed, watch, nextTick } from 'vue';
-import { searchCurriculum, getChapterById } from '../data/curriculumRepository.js';
 import { renderInlineMath } from '../utils/mathMarkdown.js';
 
 const props = defineProps({
+  lab: { type: Object, required: true },
   isOpen: { type: Boolean, required: true },
 });
 
@@ -13,7 +13,7 @@ const query = ref('');
 const inputEl = ref(null);
 const highlightIndex = ref(0);
 
-const results = computed(() => searchCurriculum(query.value));
+const results = computed(() => props.lab.searchCurriculum(query.value));
 
 const flatItems = computed(() => {
   const list = [];
@@ -79,7 +79,7 @@ function onInputKeydown(event) {
       class="search-dialog"
       role="dialog"
       aria-modal="true"
-      aria-label="搜尋離散數學課程與例題"
+      :aria-label="`搜尋${lab.meta.subjectName}課程與講義`"
     >
       <div class="search-dialog__bar">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
@@ -93,7 +93,7 @@ function onInputKeydown(event) {
           v-model="query"
           type="search"
           class="search-dialog__input"
-          placeholder="輸入主題、定理、頁碼或例題（例如：鴿籠、Stirling、257、DFA）..."
+          :placeholder="lab.meta.searchModalPlaceholder"
           @keydown="onInputKeydown"
         />
         <button type="button" class="kbd-chip" @click="emit('close')">ESC</button>
@@ -114,7 +114,7 @@ function onInputKeydown(event) {
             <div>
               <div class="search-hit__title">{{ lesson.title }}</div>
               <div class="search-hit__sub">
-                {{ getChapterById(lesson.chapterId)?.title }} · {{ lesson.sourceSummary }}
+                {{ lab.getChapterById(lesson.chapterId)?.title }} · {{ lesson.sourceSummary }}
               </div>
             </div>
             <span class="tag-chip">互動課</span>
@@ -122,7 +122,7 @@ function onInputKeydown(event) {
         </template>
 
         <template v-if="results.examples.length > 0">
-          <div class="search-group-label">原筆記例題詳解（{{ results.examples.length }}）</div>
+          <div class="search-group-label">{{ lab.meta.searchExampleGroupLabel }}（{{ results.examples.length }}）</div>
           <button
             v-for="(ex, idx) in results.examples"
             :key="ex.id"
@@ -146,7 +146,7 @@ function onInputKeydown(event) {
           v-if="flatItems.length === 0"
           style="padding: 24px; text-align: center; color: var(--ink-3);"
         >
-          找不到「{{ query }}」相關內容，請嘗試其他離散數學關鍵字。
+          找不到「{{ query }}」相關內容，請嘗試其他關鍵字。
         </div>
       </div>
     </div>

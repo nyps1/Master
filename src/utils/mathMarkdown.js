@@ -129,12 +129,30 @@ function restoreMath(html, placeholders) {
   });
 }
 
+const ALERT_META = {
+  IMPORTANT: { cls: 'md-alert--important', label: '重點提示' },
+  NOTE: { cls: 'md-alert--note', label: '補充筆記' },
+  WARNING: { cls: 'md-alert--warning', label: '考點警示' },
+  TIP: { cls: 'md-alert--tip', label: '解題技巧' },
+};
+
+function transformAlerts(html) {
+  return html.replace(
+    /<blockquote>\s*<p>\[!(IMPORTANT|NOTE|WARNING|TIP)\](?:<br\s*\/?>|\s*)([\s\S]*?)<\/blockquote>/g,
+    (_, kind, inner) => {
+      const meta = ALERT_META[kind] || ALERT_META.NOTE;
+      return `<div class="md-alert ${meta.cls}"><div class="md-alert__title">${meta.label}</div><div class="md-alert__body"><p>${inner}</div></div>`;
+    }
+  );
+}
+
 export function renderMarkdownWithMath(markdownText) {
   if (!markdownText) return '';
   const { text, placeholders } = protectMath(markdownText);
   const rawHtml = marked.parse(text);
   const hydrated = restoreMath(String(rawHtml), placeholders);
-  return DOMPurify.sanitize(hydrated, PURIFY_CONFIG);
+  const withAlerts = transformAlerts(hydrated);
+  return DOMPurify.sanitize(withAlerts, PURIFY_CONFIG);
 }
 
 export function renderInlineMath(text) {
