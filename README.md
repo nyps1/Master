@@ -1,5 +1,7 @@
 # Discrete Lab · 離散數學互動視覺化教材
 
+> **線上網站（Google Cloud Run）**：https://discrete-lab-484217967848.us-east1.run.app
+
 以溫暖紙張美學、三欄式步進工作區與等角 3D SVG 圖解打造的**離散數學互動教學網站**。完整收錄 15 份離散數學 Markdown 筆記（第 1–257 頁、全 13 章），將 **26 堂互動視覺化單元（60 個推導步驟）**、**276 題例題詳解**、**138 題紅字手寫勘誤**、**22 題空題與團隊補充參考解法**與 **5 份觀念附錄總表**整合為單頁式互動學習平台。
 
 ---
@@ -56,6 +58,8 @@
 ├── index.html                        # 應用程式進入點與字型載入
 ├── vite.config.js                    # Vite 開發伺服器與產線分塊建置設定
 ├── package.json                      # 專案指令與前端依賴宣告
+├── server.js                         # 零依賴 Node.js 靜態伺服器入口（Cloud Run 監聽 $PORT 提供 dist/）
+├── .gcloudignore                     # Cloud Run --no-build 上傳忽略清單
 ├── DEPENDENCIES.md                   # 完整環境與套件版本清單
 ├── source_md/                        # 15 份離散數學原始 Markdown 筆記與總索引（p. 1–257）
 └── src/
@@ -106,11 +110,11 @@ npm install
 npm run dev
 ```
 
-### 產線建置與預覽
+### 產線建置與伺服器啟動（Cloud Run）
 
 ```bash
 npm run build
-npm run preview
+npm start        # 啟動 server.js 監聽 $PORT（預設 8080）提供 dist/ 靜態檔
 ```
 
 ---
