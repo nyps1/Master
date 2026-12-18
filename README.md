@@ -1,6 +1,7 @@
 # Discrete Lab · 離散數學互動視覺化教材
 
-> **線上網站（Google Cloud Run）**：https://discrete-lab-484217967848.us-east1.run.app
+> **線上網站（Google Cloud Run）**：https://master.cloud.run （備用預設網址：https://discrete-lab-484217967848.us-east1.run.app）  
+> **設計參考**：本網站參考 [byte-sized-algorithms.vercel.app](https://byte-sized-algorithms.vercel.app) 之溫暖紙張美學、三欄式步進工作區與等角 3D SVG 圖解風格所製作。
 
 以溫暖紙張美學、三欄式步進工作區與等角 3D SVG 圖解打造的**離散數學互動教學網站**。完整收錄 15 份離散數學 Markdown 筆記（第 1–257 頁、全 13 章），將 **26 堂互動視覺化單元（60 個推導步驟）**、**276 題例題詳解**、**138 題紅字手寫勘誤**、**22 題空題與團隊補充參考解法**與 **5 份觀念附錄總表**整合為單頁式互動學習平台。
 

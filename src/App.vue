@@ -74,6 +74,27 @@ function openChapterExamples(chapterId) {
       @toggle-sidebar="isSidebarDrawerOpen = !isSidebarDrawerOpen"
     />
 
+    <div class="reference-banner" role="note" aria-label="設計參考來源說明">
+      <span class="reference-banner__badge">設計參考</span>
+      <span class="reference-banner__text">
+        本網站係參考
+        <a
+          class="reference-banner__link"
+          href="https://byte-sized-algorithms.vercel.app"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          https://byte-sized-algorithms.vercel.app
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </a>
+        之互動視覺化設計風格與架構所製作
+      </span>
+    </div>
+
     <!-- Primary 3-Column Learn Workspace -->
     <div v-if="activeTab === 'learn'" class="workspace">
       <CourseSidebar
